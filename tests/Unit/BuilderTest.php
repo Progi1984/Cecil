@@ -122,9 +122,13 @@ class BuilderTest extends TestCase
             $seen = null;
             $builder->getEventDispatcher()->addListener(BuildEvents::BUILD_START, function () use ($builder, &$seen): void {
                 $seen = $builder->getUrlContext()->getBaseurl();
+                // a subscriber may change the configuration too
+                $builder->getConfig()->import(['baseurl' => 'https://example.biz/'], Config::IMPORT_MERGE);
             });
             $builder->build(['dry-run' => true]);
             self::assertSame('https://example.info', $seen);
+            // the steps see the configuration changed by subscribers
+            self::assertSame('https://example.biz', $builder->getUrlContext()->getBaseurl());
 
             // another configuration gets its own context
             $builder->setConfig(new Config(['baseurl' => 'https://example.net/']));
